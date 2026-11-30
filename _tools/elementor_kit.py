@@ -124,15 +124,16 @@ def link_button(cid, label, url, color="#006BB3", size_px=16, weight="700",
 
 
 def cta_button(cid, label, url, bg="#006BB3", color="#FFFFFF",
-               padding=(18, 28), radius=8, size_px=16, border=None):
+               padding=(18, 28), radius=8, size_px=16, border=None,
+               external=False, hover_bg="#004F85"):
     return widget(cid, "button", {
         "text": label,
-        "link": {"url": url, "is_external": "", "nofollow": ""},
+        "link": {"url": url, "is_external": "on" if external else "", "nofollow": ""},
         "align": "center",
         "background_color": bg,
         "button_text_color": color,
         "hover_color": "#FFFFFF",
-        "button_background_hover_color": "#004F85",
+        "button_background_hover_color": hover_bg,
         "typography_typography": "custom",
         "typography_font_size": size(size_px),
         "typography_font_weight": "700",

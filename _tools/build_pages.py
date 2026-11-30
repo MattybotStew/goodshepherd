@@ -80,6 +80,7 @@ IMG = {
     "about_4": (2436, "2026/11/about-04-navarro-farms.jpg"),
     "careers_1": (2427, "2026/11/careers-04-photo.jpg"),
     "careers_2": (2424, "2026/11/careers-01-qs.jpg"),
+    "careers_3": (2425, "2026/11/careers-02-appreciation.jpg"),
     "community": (2253, "2026/11/BGS-Momence-010.jpg"),
     "sing": (2263, "2026/11/dollars-at-work-2-scaled.jpg"),
     "chapel": (2265, "2026/11/dollars-at-work-4-scaled.jpg"),
@@ -218,7 +219,7 @@ def hero(title, lede, img="hero", height=520, align="center"):
 
 def split(cid, eyebrow, title, paragraphs, img, flip=False, bg="#FFFFFF",
           padding=(88, 24, 88, 24), link=None, list_items=None, side_note=None,
-          links=None):
+          links=None, links_row=False, link_colors=None, link_hover=None):
     att, url = IMG[img]
     copy_children = []
     if eyebrow:
@@ -234,16 +235,36 @@ def split(cid, eyebrow, title, paragraphs, img, flip=False, bg="#FFFFFF",
                                   margin=(0, 0, 16, 0)))
     if link:
         copy_children.append(link_button(f"{cid}_link", link[0], link[1], margin=(12, 0, 0, 0)))
+    link_widgets = []
     for i, item in enumerate(links or []):
         label, url = item[0], item[1]
         external = len(item) > 2 and bool(item[2])
         cid_i = f"{cid}_link" if i == 0 else f"{cid}_link{i + 1}"
-        copy_children.append(
-            link_button(cid_i, label, url, margin=(12, 0, 0, 0), external=external))
+        if links_row:
+            button_bg = (link_colors or [])[i] if link_colors and i < len(link_colors) else LINK
+            hover = (link_hover or [])[i] if link_hover and i < len(link_hover) else "#004F85"
+            link_widgets.append(cta_button(cid_i, label, url, bg=button_bg, size_px=15,
+                                           padding=(12, 20), external=external,
+                                           hover_bg=hover))
+        else:
+            link_widgets.append(
+                link_button(cid_i, label, url, margin=(12, 0, 0, 0), external=external))
+    if link_widgets:
+        if links_row:
+            copy_children.append(container(f"{cid}_links", {
+                "content_width": "full",
+                "flex_direction": "row",
+                "flex_gap": gap(10),
+                "flex_wrap": "wrap",
+                "margin": px(12, 0, 0, 0),
+            }, link_widgets, inner=True))
+        else:
+            copy_children.extend(link_widgets)
 
     copy_col = container(f"{cid}_copy", {
         "content_width": "full",
         "width": {"unit": "%", "size": 48, "sizes": []},
+        "width_tablet": {"unit": "%", "size": 100, "sizes": []},
         "width_mobile": {"unit": "%", "size": 100, "sizes": []},
         "flex_direction": "column",
     }, copy_children, inner=True)
@@ -251,6 +272,7 @@ def split(cid, eyebrow, title, paragraphs, img, flip=False, bg="#FFFFFF",
     img_col = container(f"{cid}_imgcol", {
         "content_width": "full",
         "width": {"unit": "%", "size": 46, "sizes": []},
+        "width_tablet": {"unit": "%", "size": 100, "sizes": []},
         "width_mobile": {"unit": "%", "size": 100, "sizes": []},
         "flex_direction": "column",
         "order": "-1" if flip else "1",
@@ -259,7 +281,9 @@ def split(cid, eyebrow, title, paragraphs, img, flip=False, bg="#FFFFFF",
     row = container(f"{cid}_row", {
         "content_width": "full",
         "flex_direction": "row",
+        "flex_direction_tablet": "column",
         "flex_gap": gap(72),
+        "flex_gap_tablet": gap(40),
         "flex_align_items": "center",
         "flex_wrap": "wrap",
     }, [copy_col, img_col], inner=True)
@@ -820,13 +844,16 @@ def page_newsletters():
         container("nl_signup_row", {
             "content_width": "full",
             "flex_direction": "row",
+            "flex_direction_tablet": "column",
             "flex_gap": gap(80),
+            "flex_gap_tablet": gap(40),
             "flex_wrap": "wrap",
             "flex_align_items": "center",
         }, [
             container("nl_signup_copy", {
                 "content_width": "full",
                 "width": {"unit": "%", "size": 48, "sizes": []},
+                "width_tablet": {"unit": "%", "size": 100, "sizes": []},
                 "width_mobile": {"unit": "%", "size": 100, "sizes": []},
                 "flex_direction": "column",
             }, [
@@ -842,6 +869,7 @@ def page_newsletters():
             container("nl_signup_card", {
                 "content_width": "full",
                 "width": {"unit": "%", "size": 44, "sizes": []},
+                "width_tablet": {"unit": "%", "size": 100, "sizes": []},
                 "width_mobile": {"unit": "%", "size": 100, "sizes": []},
                 "flex_direction": "column",
                 "background_background": "classic",
@@ -984,19 +1012,44 @@ def page_careers():
             "background_color": "#FFFFFF",
             "padding": px(88, 24, 88, 24),
         }, [inner("cr_jobs_inner", [
-            heading("cr_jobs_eb", c["careersOpenings"]["eyebrow"], "p", color=INK, size_px=13,
-                    weight="700", line_height=1.4, letter_spacing=1.56,
-                    text_transform="uppercase", margin=(0, 0, 16, 0)),
-            heading("cr_jobs_h2", c["careersOpenings"]["title"], "h2", size_px=44,
-                    weight="600", line_height=1.15, letter_spacing=-0.8, margin=(0, 0, 16, 0)),
-            text("cr_jobs_lede", f"<p>{c['careersOpenings']['lede']}</p>", margin=(0, 0, 24, 0)),
-            container("cr_jobs_list", {"content_width": "full", "flex_direction": "column"},
-                      jobs, inner=True),
-            text("cr_jobs_apply", "<p>Apply online at Indeed.com, or call or text 815-592-7423.</p>",
-                 margin=(24, 0, 0, 0)),
-        ], width=900)]),
+            container("cr_jobs_row", {
+                "content_width": "full",
+                "flex_direction": "row",
+                "flex_direction_tablet": "column",
+                "flex_gap": gap(72),
+                "flex_gap_tablet": gap(40),
+                "flex_wrap": "wrap",
+                "flex_align_items": "flex-start",
+            }, [
+                container("cr_jobs_copy", {
+                    "content_width": "full",
+                    "width": {"unit": "%", "size": 48, "sizes": []},
+                    "width_tablet": {"unit": "%", "size": 100, "sizes": []},
+                    "width_mobile": {"unit": "%", "size": 100, "sizes": []},
+                    "flex_direction": "column",
+                }, [
+                    heading("cr_jobs_eb", c["careersOpenings"]["eyebrow"], "p", color=INK, size_px=13,
+                            weight="700", line_height=1.4, letter_spacing=1.56,
+                            text_transform="uppercase", margin=(0, 0, 16, 0)),
+                    heading("cr_jobs_h2", c["careersOpenings"]["title"], "h2", size_px=44,
+                            weight="600", line_height=1.15, letter_spacing=-0.8, margin=(0, 0, 16, 0)),
+                    text("cr_jobs_lede", f"<p>{c['careersOpenings']['lede']}</p>", margin=(0, 0, 24, 0)),
+                    container("cr_jobs_list", {"content_width": "full", "flex_direction": "column"},
+                              jobs, inner=True),
+                    text("cr_jobs_apply", "<p>Apply online at Indeed.com, or call or text 815-592-7423.</p>",
+                         margin=(24, 0, 0, 0)),
+                ], inner=True),
+                container("cr_jobs_imgcol", {
+                    "content_width": "full",
+                    "width": {"unit": "%", "size": 46, "sizes": []},
+                    "width_tablet": {"unit": "%", "size": 100, "sizes": []},
+                    "width_mobile": {"unit": "%", "size": 100, "sizes": []},
+                    "flex_direction": "column",
+                }, [image("cr_jobs_img", *IMG["careers_3"], radius=16)], inner=True),
+            ], inner=True),
+        ], width=1200)]),
         split("cr_apply", c["careersApply"]["eyebrow"], c["careersApply"]["title"],
-              c["careersApply"]["paragraphs"], "porch", bg=ALT,
+              c["careersApply"]["paragraphs"], "porch", flip=True, bg=ALT,
               link=(c["careersApply"]["linkLabel"], c["careersApply"]["linkTo"])),
     ]
 
@@ -1201,7 +1254,7 @@ def page_about():
         ], "about_4", bg="#FFFFFF", links=[
             ("ARC of Illinois", "https://www.thearcofil.org/", True),
             ("Intersect For Ability", "https://intersectforability.com/", True),
-        ]),
+        ], links_row=True, link_colors=[LINK, INK], link_hover=["#004F85", "#001424"]),
         split("accessibility", "Accessibility Statement", "Website Accessibility Statement", [
             "Good Shepherd Manor is committed to treating every person with dignity and respect. In keeping with our mission of providing high-quality, compassionate care to men with intellectual and developmental disabilities, we strive to make our website accessible and welcoming to people of all abilities. Our goal is to continually improve the accessibility and usability of our website so everyone can learn about our programs, access resources, and connect with our mission.",
             "If you experience difficulty accessing any part of our website or need information in an alternative format, please contact us at 815-472-3700 or info@goodshepherdmanor.org. Please include the page address and a brief description of the difficulty so we can better assist you.",
@@ -1352,13 +1405,16 @@ def page_contact():
         container("ct_touch_row", {
             "content_width": "full",
             "flex_direction": "row",
+            "flex_direction_tablet": "column",
             "flex_gap": gap(64),
+            "flex_gap_tablet": gap(40),
             "flex_wrap": "wrap",
             "flex_align_items": "flex-start",
         }, [
             container("ct_touch_copy", {
                 "content_width": "full",
                 "width": {"unit": "%", "size": 48, "sizes": []},
+                "width_tablet": {"unit": "%", "size": 100, "sizes": []},
                 "width_mobile": {"unit": "%", "size": 100, "sizes": []},
                 "flex_direction": "column",
             }, [
@@ -1374,6 +1430,7 @@ def page_contact():
             container("ct_form_col", {
                 "content_width": "full",
                 "width": {"unit": "%", "size": 46, "sizes": []},
+                "width_tablet": {"unit": "%", "size": 100, "sizes": []},
                 "width_mobile": {"unit": "%", "size": 100, "sizes": []},
                 "flex_direction": "column",
             }, [srfm(2056)], inner=True),
@@ -1412,13 +1469,16 @@ def page_contact():
         container("ct_thank_row", {
             "content_width": "full",
             "flex_direction": "row",
+            "flex_direction_tablet": "column",
             "flex_gap": gap(64),
+            "flex_gap_tablet": gap(40),
             "flex_wrap": "wrap",
             "flex_align_items": "flex-start",
         }, [
             container("ct_thank_copy", {
                 "content_width": "full",
                 "width": {"unit": "%", "size": 48, "sizes": []},
+                "width_tablet": {"unit": "%", "size": 100, "sizes": []},
                 "width_mobile": {"unit": "%", "size": 100, "sizes": []},
                 "flex_direction": "column",
             }, [
@@ -1433,6 +1493,7 @@ def page_contact():
             container("ct_thank_form", {
                 "content_width": "full",
                 "width": {"unit": "%", "size": 46, "sizes": []},
+                "width_tablet": {"unit": "%", "size": 100, "sizes": []},
                 "width_mobile": {"unit": "%", "size": 100, "sizes": []},
                 "flex_direction": "column",
             }, [srfm(2370)], inner=True),
