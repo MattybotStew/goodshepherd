@@ -4,6 +4,8 @@ Instructions for any LLM or agent working in this repo or on the production site
 
 > **Picking this up mid-build?** Read **§Handoff: current build state** first. It lists the page IDs, the generator scripts, the SureForms form IDs, the tooling that lives outside the repo, and the traps that have already cost debugging time.
 
+> **Canonical environment (changed 2026-11-23):** WP Engine **stage is the source of truth**. The dev team works directly on stage; Local is a disposable working copy pulled from it. If Local and stage disagree, stage wins. See §Deployment.
+
 ## What this project is
 
 Good Shepherd Manor (GSM) is a residential care community in Momence, IL for men with intellectual and developmental disabilities. This repo is a **wireframe prototype only** (Vite + React). It is not the production frontend.
@@ -103,7 +105,7 @@ Canonical source in this repo: `src/pages/SitemapPage.jsx`.
 | 9 | Shepherd Endowment Society | `/shepherd-endowment-society` | Real copy in `src/data/endowment.js` (from production site) |
 | 10 | Events | `/events` | Real copy. Numbered cards + sections: Fall Festival, Golf Invitational, Brunch Auction, Community & Family Events |
 | 11 | News & Updates | `/news` | Blog hub (counts as a page) |
-| 12 | Newsletters & Family Resources | `/newsletters` | Real copy: The Messenger signup + Recent Issues archive (3 issues). PDFs still placeholders |
+| 12 | Newsletters & Family Resources | `/newsletters` | Real copy: The Messenger signup + Recent Issues archive (3 issues). Contact-guided layout: overlapping quick-links bar, split signup, issue cards, News CTA. PDFs still placeholders |
 | 13 | Careers | `/careers` | Real copy. Sections: intro feature, Benefits, Our Culture, Job Openings (DSP + RSD), Apply Today. Images pending (In-Progress) |
 | 14 | Contact Us | `/contact` | Real copy. Form, staff directory, map link, Thank a Staff Member. Facebook is the only social profile GSM maintains |
 
@@ -277,7 +279,7 @@ The React prototype has leftover hash URLs. They are wrong. Use the table above.
 
 ## Global chrome
 
-Header nav (6 items): **About** (dropdown → About Us, Mission, Vision & Values, Our History, Affiliations, Accessibility), **Programs & Services** (dropdown → Programs & Services + the five program pages), **Support GSM** (dropdown → GSM Foundation, Events, Shepherd Endowment Society, Memorial or Tribute), **News & Updates** (plain link to `/news` — no dropdown), Careers, Contact. Plus Support GSM button → `/support-gsm`. `/newsletters` is deliberately **not** in the header on either side; it is reached from page content (client call, 2026-11-05).
+Header nav (6 items): **About** (dropdown → About Us, Mission, Vision & Values, Our History, Affiliations, Accessibility), **Programs & Services** (dropdown → Programs & Services + the five program pages), **Support GSM** (dropdown → GSM Foundation, Events, Shepherd Endowment Society, Memorial or Tribute), **News & Updates** (plain link to `/news` — no dropdown), Careers, Contact. Plus Support GSM button → `/support-gsm`. `/newsletters` is deliberately **not** in the header on either side; it is reached from the footer “Get Involved” column (client call, 2026-11-05; footer link added 2026-11-30).
 
 The header nav and the React wire's `NAV_ITEMS` are kept identical — same labels, same order, same targets — including the `#foundation` / `#ways-to-give` hashes. `_tools/verify_site.php`-style checks aside, when you change one, change the other the same day. Menu item padding is `header-menu1-menu-spacing` desktop `10px` (tablet `12px`); the six items plus the About caret overflow the header and wrap Contact onto a broken second row at ≥1280 when it is left at the Astra default of `16px`.
 
@@ -359,13 +361,13 @@ Community Engagement is fully real copy (client-supplied 2026-11-04) and lives a
 
 | Thing | Location |
 |---|---|
-| WordPress site (canonical) | Local by Flywheel, `~/Local Sites/goodshepherd`, https://goodshepherd.local |
-| Search-replace target for stage | `goodshephe3dev.wpenginepowered.com` |
+| WordPress site (canonical) | WP Engine stage, `https://goodshephe3dev.wpenginepowered.com` |
+| Local working copy | Local by Flywheel, `~/Local Sites/goodshepherd`, https://goodshepherd.local — pull from stage |
 | React wire (source of truth for content) | this repo, `src/` |
 | Elementor page generators | this repo, `_tools/` |
 | WP-CLI wrapper | `~/Local Sites/goodshepherd/_tools/wp.sh` — **outside the repo**, see below |
 
-**All 15 SOW pages plus Privacy are built** in Elementor on Local, generated from the React wire. Nothing on the WordPress side is hand-drawn: it is all native containers + heading / text-editor / button / image / icon-list widgets.
+**All 15 SOW pages plus Privacy are built** in Elementor on stage and mirrored to Local, generated from the React wire. Nothing on the WordPress side is hand-drawn: it is all native containers + heading / text-editor / button / image / icon-list widgets.
 
 ```
 _tools/elementor_kit.py        shared helpers (px, gap, heading, text, button, image, section)
@@ -376,12 +378,13 @@ _tools/refresh_page_data.sh    regenerates page_data.json from src/data
 _tools/apply_elementor.sh      applies a JSON file to a post + clears Elementor caches
 ```
 
-Rebuild loop:
+Rebuild loop. Generate locally to check the JSON, but land the change on **stage** (the canonical site) and pull it back into Local:
 
 ```sh
 ./_tools/refresh_page_data.sh                 # only after editing src/data/*.js
 python3 _tools/build_pages.py all             # -> /tmp/page_<id>.json
-./_tools/apply_elementor.sh 2088 /tmp/page_2088.json
+./_tools/apply_elementor.sh 2088 /tmp/page_2088.json   # Local preview only
+# then apply /tmp/page_2088.json to stage via the team's process, and pull stage -> Local
 ```
 
 **Page IDs:** 315 Home · 316 About · 317 Programs · 2088 Community Day · 2127 Community Engagement · 2090 Residential · 2091 Health · 2092 Support GSM · 2093 Endowment · 2094 Events · 318 News · 2095 Newsletters · 2096 Careers · 319 Contact · 3 Privacy (plain content, not generated) · 2089 Vocational (draft, 301s to CDS).
@@ -487,7 +490,7 @@ Six nav items plus the Support GSM button overflowed onto a second row in that b
 
 ### News & Events: gradient heroes, no photo
 
-Both pages were reusing the shared `hero.jpg`, so they looked identical to Home with white type over a busy photo. Their `hero` containers now use an Elementor gradient (`#002A4E → #0C4E86`, 160°) with the photo and overlay removed. Script: `_tools/hero_gradient.php`.
+Both pages were reusing the shared `hero.jpg`, so they looked identical to Home with white type over a busy photo. Their `hero` containers now use an Elementor gradient (`#002A4E → #0C4E86`, 160°) with the photo and overlay removed. The news post template's `post_hero` uses the same gradient. Script: `_tools/hero_gradient.php`.
 
 ### News hub (`/news`, page 318)
 
@@ -502,7 +505,7 @@ Both pages were reusing the shared `hero.jpg`, so they looked identical to Home 
 
 ### News post template (Theme Builder)
 
-`Single Post — News` (elementor_library) gives every post the site template: photo hero with eyebrow + 54px title + date, 904px article column, CTA band, "Back to News & Updates".
+`Single Post — News` (elementor_library) gives every post the site template: gradient hero (`#002A4E → #0C4E86`, 160°) with eyebrow + 54px title + date, 904px article column, CTA band, "Back to News & Updates".
 
 - Condition is **`include/singular/post`**. `include/general` renders the template on *every* single page — it once leaked onto `/news/` and produced two H1s, two CTA bands and a stray back-link.
 - The condition must be written to **both** `_elementor_conditions` meta **and** the `elementor_pro_theme_builder_conditions` option (`['single' => [<id> => ['include/singular/post']]]`). Meta alone does nothing.
@@ -539,7 +542,7 @@ The four `/news` posts were placeholder bodies. `_tools/import_live_news.php` fe
 
 ### Editability contract
 
-`_tools/audit_editability.php` walks every `_elementor_data` document (14 pages, post template, newsletter band) and must report **0 html widgets, 0 shortcodes, 0 per-element custom CSS, 0 inline `<style>`/`<script>`**. Current state: 651 native widgets, all checks 0.
+`_tools/audit_editability.php` walks every `_elementor_data` document (14 pages, post template, newsletter band) and must report **0 html widgets, 0 per-element custom CSS, 0 inline `<style>`/`<script>`**. The one allowed shortcode is the TablePress membership table on Endowment (`[table id=1 /]`), reported separately as `allowedShortcode=1`. All other shortcode widgets are findings.
 
 Keep it that way: copy and photos go in heading / text-editor / button / image widgets, styling goes in Additional CSS or the theme, never in raw HTML or Elementor's per-element CSS. Known non-editable-by-design pieces: hero padding (CSS bands), the news card stretch, and the newsletter band being a **global** template (editing it changes every page).
 
@@ -560,7 +563,7 @@ A site-wide design audit (16 routes × 320–1440, automated checks plus a scree
 | Home stats wrapped 3 + 1 at 1024 | `calc((100% - 60px) / 4)` |
 | CTA band headline 76px (bigger than the 54px H1) | 48 / 40 / 32 |
 | Separate paragraph widgets 42px apart vs 26px inside one widget | `.elementor-widget-text-editor:has(+ .elementor-widget-text-editor) p:last-child{margin-bottom:10px}` |
-| Program articles ~113 characters per line at 1440, ~122 at 1024 | body text capped at 720px (`!important` beats Elementor's `.elementor.elementor .e-con > .elementor-widget{max-width:100%}`) |
+| Program articles ~113 characters per line at 1440, ~122 at 1024 | program copy now uses the full 904px content column (client direction 2026-11-30); Events and Careers keep the 720px cap |
 | Misc | two story cards centred; Contact map band centred; Newsletters issue cards bordered (white on white); 12px eyebrows → 13px; footer Facebook target 18 → 34px; mobile hero inset 20 → 24px |
 
 Checked but **not** changed: link buttons look 13–16px tall but the global `::after` rule gives every one a 44px hit area (verified by hit-testing); "Learn more+" is the wire's own label.
@@ -595,7 +598,7 @@ The last pass (2026-11-13) measured **0 axe violations** on all 17 routes, ident
 1. **Mail transport** — no `GSM_SMTP_PASS`, so all three forms, password resets and new-user mail fail silently.
 2. **Newsletter archive** — three placeholder issues; the live site has no 2025/2026 PDFs to import.
 3. ~~**News hub scale**~~ — done 2026-11-13: `/news` lists posts automatically with pagination (see News hub above).
-4. **News card imagery** — cards are text-only because no post has a featured image. Setting featured images and switching the widget's `classic_thumbnail` to `top` would add them; note the post template's hero would then also use that image.
+4. **News card imagery** — cards are text-only because no post has a featured image. Setting featured images and switching the widget's `classic_thumbnail` to `top` would add them; the post template hero is now a gradient, so it will not pick the image up.
 
 ## Content audit against the client content document (2026-11-14) — Claude's recommendations
 
@@ -697,37 +700,42 @@ This app is a clickable wire. Further React work is optional and should stay thi
 
 Local: `npm install` then `npm run dev` (default http://localhost:5173). Use `npm run dev -- --port 5174` if the preview is stuck on stale HMR.
 
-## Deployment: Local is canonical
+## Deployment: stage is canonical
 
-**Local is the source of truth. Never hand-edit stage.** Every change lands on
-Local first, is verified there, and then reaches stage one of two ways: a full
-database push for structural changes, or — for a single generated page or an
-idempotent option script — running the same artifact on stage (see §Small,
-scripted changes below). Never run a script on stage only.
+**WPE stage is the source of truth (changed 2026-11-23).** The dev team works
+directly on stage, so Local is now a disposable working copy: pull stage → Local
+before starting, verify there, and land changes on stage through the team's
+process. If Local and stage disagree, **stage wins**. Do not introduce
+Local-only content, settings, plugins, or theme changes; they are unmerged work
+until they exist on stage.
 
-| Env | URL |
-|---|---|
-| Local | https://goodshepherd.local |
-| WPE stage | https://goodshephe3dev.wpenginepowered.com |
+The older Local-first rules in this file (and in `PLAN.md`) are superseded. The
+export/import “push sequence” below is retained only for **disaster recovery** —
+rebuilding stage from a Local copy — and needs sign-off.
 
-### Small, scripted changes: patch both hosts instead of a DB push
+| Env | URL | Role |
+|---|---|---|
+| WPE stage | https://goodshephe3dev.wpenginepowered.com | **Canonical** |
+| Local | https://goodshepherd.local | Working copy, pulled from stage |
+
+### Small, scripted changes: stage first, then Local
 
 A full export/import replaces users, `admin_email`, object caches and every
 option — too much blast radius for one page edit. When the change is a single
-generated page or an idempotent option script, apply the same artifact on each
-host instead. Both paths are scripted, so Local and stage converge on the same
-bytes.
+generated page or an idempotent option script, apply the same artifact on **stage
+first**, then bring it into Local (apply the same file or pull). Stage's result
+is canonical; never leave a scripted change only on Local.
 
 ```sh
-# Local (regenerates Elementor CSS and flushes caches)
-./_tools/apply_elementor.sh 316 /tmp/page_316.json
-
-# stage: upload the JSON + scripts over the shell (scp is blocked), then
+# stage: upload the JSON + scripts over the shell (scp is blocked), then apply
 ssh -i "$KEY" goodshephe3dev@goodshephe3dev.ssh.wpengine.net \
   'cat > /sites/goodshephe3dev/gsm-page-316.json' < /tmp/page_316.json
 ssh -i "$KEY" goodshephe3dev@goodshephe3dev.ssh.wpengine.net \
   '/usr/local/bin/wp --path=/sites/goodshephe3dev --allow-root eval-file \
      /sites/goodshephe3dev/gsm-stage-apply-page.php 316 /sites/goodshephe3dev/gsm-page-316.json'
+
+# Local: apply the same JSON for a fast local check, or simply pull from stage
+./_tools/apply_elementor.sh 316 /tmp/page_316.json
 ```
 
 `_tools/stage_apply_page.php` is the stage twin of `apply_elementor.sh`: it
@@ -737,13 +745,18 @@ without regenerating strips styling from every other page), then flushes the
 object cache — which WP Engine needs after any DB write.
 
 Idempotent option scripts (`footer_get_involved.php`, `newsletter_underform.php`,
-…) run the same way on both hosts: `wp eval-file <script>`. Never run them only
-on stage.
+…) run the same way on both hosts: `wp eval-file <script>`. Run them on stage
+first, then apply or pull to Local. Never leave one only on Local.
 
-Use the full push sequence below when the change is structural (menus,
-Customizer settings, plugins, templates, media).
+Use the full pull/rebuild sequence below when the change is structural (menus,
+Customizer settings, plugins, templates, media). For normal work, pull stage
+into Local; rebuilding stage from Local is exceptional.
 
-### Push sequence
+### Full rebuild: Local → stage (disaster recovery only)
+
+This sequence is **not** the normal workflow. Only use it when stage has to be
+rebuilt from a Local copy, with sign-off. Day to day: pull stage → Local, edit,
+verify, and land the change on stage through the team's process.
 
 1. **Export.** `_tools/wp.sh db export` does not work in this environment. `mysqldump` is not on PATH, and once it is, it does not inherit the socket the wrapper sets for PHP — it fails with `Can't connect to local MySQL server through socket '/tmp/mysql.sock'`. Drive Local's own mysqldump with a throwaway client config instead:
 
@@ -774,7 +787,7 @@ Customizer settings, plugins, templates, media).
 5. Import with **`gunzip -c gsm-raw.sql.gz | wp db import - --allow-root`**. `wp db import file.sql.gz` does **not** decompress — it feeds gzip bytes to mysql and dies with `ASCII '\0' appeared in the statement`. Delete the dump from the webroot afterwards; it is publicly reachable.
 6. Run the `search-replace` from step 2, then **`wp cache flush`**, `wp page-cache flush`, `wp cdn-cache flush`, `wp elementor flush-css`, then verify all 16 routes
 
-### A database push does not carry files
+### A database push does not carry files (rebuild only)
 
 The import replaces tables only. These live on the filesystem and must already be on stage or be copied separately:
 
@@ -786,7 +799,7 @@ The import replaces tables only. These live on the filesystem and must already b
 | `wp-content/astra-local-fonts/` (DM Sans, 5 files) | **every page silently falls back to the system sans-serif** — no error, no 404 in the page, only a 404 on the `.woff2`. Stage was missing it until 2026-11-13; rsync it like uploads |
 | plugin and theme files | the DB references widgets/options the stage code cannot render |
 
-Before pushing, confirm stage runs the same versions as Local (Elementor 4.3.3, Astra 4.14.0, SureForms 2.12.8 at time of writing).
+Before rebuilding, confirm the target stage has the same plugin/theme versions as the Local copy you are exporting (Elementor 4.3.3, Astra 4.14.0, SureForms 2.12.8 at time of writing).
 
 **Stage can be missing whole plugins.** A fresh stage may only carry Elementor, Premium Starter Templates (`astra-pro-sites`) and SureForms — which is not the stack Local runs. Check before importing, because `active_plugins` comes from the dump and WordPress silently skips files that are absent:
 
@@ -795,11 +808,11 @@ rsync -az --no-perms --no-owner --no-group -e "ssh -i \"$KEY\" -o BatchMode=yes"
   plugins/<name>/ goodshephe3dev@goodshephe3dev.ssh.wpengine.net:/sites/goodshephe3dev/wp-content/plugins/<name>/
 ```
 
-Local's stack on 2026-11-05: `astra-addon` 4.13.10, `elementor` 4.3.3, `elementor-pro` 4.3.1, `webp-converter-for-media` 6.6.5, `seo-by-rank-math` 1.0.279, `ga-google-analytics`, `sureforms` 2.12.8. Missing `astra-addon` costs you the transparent/sticky header and the above-header banner; missing `webp-converter-for-media` 404s every image that routes through the passthru.
+Stage's stack is the target (checked 2026-11-23): it is larger than the original baseline and includes `astra-addon`, `elementor`, `elementor-pro`, `webp-converter-for-media`, `seo-by-rank-math`, `ga-google-analytics`, `sureforms`, plus ACF Pro, Gravity Forms, WP Smush Pro, Redirection, Better Search Replace, Solid Security and others. Run `wp plugin list --status=active` on stage before rebuilding rather than trusting this list. Missing `astra-addon` costs you the transparent/sticky header and the above-header banner; missing `webp-converter-for-media` 404s every image that routes through the passthru.
 
 Uploads are a separate rsync of `wp-content/uploads/` (additive, never `--delete`). Compare file counts afterwards with `find … -type f | wc -l` on both sides — stage had 325 files against Local's 1,223 before the last push.
 
-### What an import changes on stage besides content
+### What an import changes on stage besides content (rebuild only)
 
 - **Users are replaced** by whatever exists on Local — currently a single `develop@cloudmellow.com` administrator. Anyone with a stage login loses it. Have that password to hand, and remember a reset email now goes to `info@goodshepherdmanor.org`, not to you.
 - **`admin_email` becomes `info@goodshepherdmanor.org`**, so form submissions and password resets during staging QA reach GSM. Fine if the client expects it; warn them if not.
@@ -825,13 +838,14 @@ Uploads are a separate rsync of `wp-content/uploads/` (additive, never `--delete
 - No custom Astra child-theme CSS unless a real accessibility or header-offset bug requires a few lines.
 - No Elementor Theme Builder header/footer.
 - No new plugins without a concrete need (donations, jobs board, events calendar). Events is **one page with sections**, not The Events Calendar, unless the client will run many dated events.
+- **TablePress** is the approved exception for client-editable tables. The membership table on Endowment is table ID `1`; edit it under TablePress, not in Elementor. `_tools/tablepress_membership.php` creates it and `_tools/tablepress_membership_css.php` styles it. The only approved shortcode is `[table id=1 /]`.
 - Do not invent pages, slugs, or nav items.
 - Do not add extra pages beyond 15 or turn dropdown items into extra routes — they are four of the 15 SOW pages plus sections on `/support-gsm`.
 - Support GSM Foundation uses a `SectionTabs` jump bar above stacked `SplitSection`s (client direction) — tabs scroll to anchors, all content stays visible. Do not replace the stacked content with hidden tab panels.
 - Vocational was the approved scope cut and is now done: the page is a draft, `/programs/vocational/` 301s to the CDS vocational section, and no menu links to it.
 - Purge WP Engine cache after Elementor edits.
 - Hero padding is owned by the CSS band block (it tracks the transparent header). Do not "fix" it in Elementor — re-measure the header first.
-- No raw HTML widgets, no shortcodes, no Elementor per-element custom CSS. `_tools/audit_editability.php` must stay at 0.
+- No raw HTML widgets, no Elementor per-element custom CSS, and no shortcodes except the single TablePress table shortcode on Endowment. `_tools/audit_editability.php` must report `shortcode=0` and at most `allowedShortcode=1`.
 - The post template's Display Condition is `include/singular/post`, never `include/general`.
 
 ## Conflicts

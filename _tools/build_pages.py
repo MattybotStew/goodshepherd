@@ -766,47 +766,166 @@ def page_newsletters():
     issues = ["The Messenger Fall 2026", "The Messenger Spring 2026", "The Messenger Fall 2025"]
     desc = ("Explore stories, photos, and updates celebrating the men of GSM and the community "
             "that helps them flourish.")
-    archive = []
-    for i, title in enumerate(issues):
-        archive.append(container(f"nl_issue{i}", {
+
+    bar_cards = [
+        ("The Messenger", "Twice-yearly newsletter", "#signup"),
+        ("Recent Issues", "Read past editions", "#recent-issues"),
+        ("Get It By Email", "Sign up below", "#signup"),
+    ]
+    bar_cols = []
+    for i, (label, value, url) in enumerate(bar_cards):
+        st = {
             "content_width": "full",
+            "width": {"unit": "%", "size": 33.33, "sizes": []},
+            "width_mobile": {"unit": "%", "size": 100, "sizes": []},
+            "flex_direction": "column",
+            "padding": px(28, 32, 28, 32),
+        }
+        if i < 2:
+            st.update({"border_border": "solid", "border_width": px(0, 1, 0, 0),
+                       "border_color": "#E8EDF2"})
+        bar_cols.append(container(f"nl_bar{i}", st, [
+            heading(f"nl_bar_l{i}", label, "p", color=INK, size_px=13, weight="700",
+                    line_height=1.4, letter_spacing=1.04, text_transform="uppercase",
+                    margin=(0, 0, 8, 0)),
+            text(f"nl_bar_v{i}", f'<p><a href="{url}">{value}</a></p>', margin=(0, 0, 0, 0)),
+        ], inner=True))
+
+    bar = container("nl_bar", {
+        "content_width": "boxed",
+        "boxed_width": size(1200),
+        "flex_direction": "row",
+        "flex_gap": gap(0),
+        "flex_wrap": "wrap",
+        "background_background": "classic",
+        "background_color": "#FFFFFF",
+        "border_radius": px(16),
+        "box_shadow_box_shadow_type": "yes",
+        "box_shadow_box_shadow": {"horizontal": 0, "vertical": 12, "blur": 32,
+                                  "spread": 0, "color": "rgba(0,42,78,0.12)"},
+        "margin": px(-56, 0, 0, 0),
+        "z_index": 2,
+        "_element_id": "newsletter-bar",
+    }, bar_cols, inner=True)
+
+    signup = container("nl_signup", {
+        "content_width": "full",
+        "flex_direction": "column",
+        "flex_align_items": "center",
+        "background_background": "classic",
+        "background_color": ALT,
+        "padding": px(88, 24, 88, 24),
+        "_element_id": "signup",
+    }, [inner("nl_signup_inner", [
+        container("nl_signup_row", {
+            "content_width": "full",
+            "flex_direction": "row",
+            "flex_gap": gap(80),
+            "flex_wrap": "wrap",
+            "flex_align_items": "center",
+        }, [
+            container("nl_signup_copy", {
+                "content_width": "full",
+                "width": {"unit": "%", "size": 48, "sizes": []},
+                "width_mobile": {"unit": "%", "size": 100, "sizes": []},
+                "flex_direction": "column",
+            }, [
+                heading("nl_signup_eb", "The Messenger", "p", color=LINK, size_px=13,
+                        weight="700", line_height=1.4, letter_spacing=1.56,
+                        text_transform="uppercase", margin=(0, 0, 16, 0)),
+                heading("nl_signup_h2", "Get The Messenger straight to your inbox", "h2",
+                        size_px=44, weight="600", line_height=1.15, letter_spacing=-0.8,
+                        margin=(0, 0, 20, 0)),
+                text("nl_signup_p", "<p>Discover stories, photos and updates from life at GSM in The Messenger, our twice-yearly newsletter.</p>",
+                     margin=(0, 0, 0, 0)),
+            ], inner=True),
+            container("nl_signup_card", {
+                "content_width": "full",
+                "width": {"unit": "%", "size": 44, "sizes": []},
+                "width_mobile": {"unit": "%", "size": 100, "sizes": []},
+                "flex_direction": "column",
+                "background_background": "classic",
+                "background_color": "#FFFFFF",
+                "border_radius": px(16),
+                "border_border": "solid",
+                "border_width": px(1),
+                "border_color": "#C8D4E0",
+                "box_shadow_box_shadow_type": "yes",
+                "box_shadow_box_shadow": {"horizontal": 0, "vertical": 12, "blur": 32,
+                                          "spread": 0, "color": "rgba(0,42,78,0.12)"},
+                "padding": px(32, 32, 32, 32),
+            }, [srfm(2202)], inner=True),
+        ], inner=True),
+    ], width=1200)])
+
+    issue_cards = []
+    for i, title in enumerate(issues):
+        issue_cards.append(container(f"nl_issue{i}", {
+            "content_width": "full",
+            "width": {"unit": "%", "size": 31, "sizes": []},
+            "width_mobile": {"unit": "%", "size": 100, "sizes": []},
             "flex_direction": "column",
             "background_background": "classic",
             "background_color": "#FFFFFF",
-            "border_radius": px(10),
+            "border_radius": px(12),
+            "border_border": "solid",
+            "border_width": px(1),
+            "border_color": "#C8D4E0",
             "padding": px(28, 28, 28, 28),
-            "margin": px(0, 0, 16, 0),
         }, [
-            heading(f"nl_t{i}", title, "h3", color=INK, size_px=20, weight="700",
-                    line_height=1.3, letter_spacing=0, margin=(0, 0, 10, 0)),
-            text(f"nl_d{i}", f"<p>{desc}</p>", margin=(0, 0, 16, 0)),
-            link_button(f"nl_l{i}", "Download PDF", "#", color=LINK, size_px=15),
+            heading(f"nl_t{i}", title, "h3", color=INK, size_px=24, weight="700",
+                    line_height=1.25, letter_spacing=-0.2, margin=(0, 0, 12, 0)),
+            text(f"nl_d{i}", f"<p>{desc}</p>", size_px=14, margin=(0, 0, 18, 0)),
+            link_button(f"nl_l{i}", "Download PDF →", "#", color=LINK, size_px=13),
         ], inner=True))
+
+    recent = container("nl_recent", {
+        "content_width": "full",
+        "flex_direction": "column",
+        "flex_align_items": "center",
+        "background_background": "classic",
+        "background_color": "#FFFFFF",
+        "padding": px(88, 24, 88, 24),
+        "_element_id": "recent-issues",
+    }, [inner("nl_recent_inner", [
+        heading("nl_arch_h2", "Recent Issues", "h2", size_px=44, weight="600",
+                line_height=1.15, letter_spacing=-0.8, margin=(0, 0, 16, 0)),
+        text("nl_arch_p", f"<p>{desc}</p>", margin=(0, 0, 32, 0)),
+        container("nl_arch", {
+            "content_width": "full",
+            "flex_direction": "row",
+            "flex_gap": gap(24),
+            "flex_wrap": "wrap",
+        }, issue_cards, inner=True),
+    ], width=1200)])
+
+    cta = container("nl_cta", {
+        "content_width": "full",
+        "flex_direction": "column",
+        "flex_align_items": "center",
+        "background_background": "classic",
+        "background_color": "#002A4E",
+        "padding": px(72, 24, 72, 24),
+    }, [inner("nl_cta_inner", [
+        heading("nl_cta_eb", "News & Updates", "p", color="#9FD0FF", size_px=13,
+                weight="700", line_height=1.4, letter_spacing=1.56,
+                text_transform="uppercase", align="center", margin=(0, 0, 16, 0)),
+        heading("nl_cta_h2", "What's Happening at GSM", "h2", color="#FFFFFF",
+                size_px=44, weight="600", line_height=1.15, letter_spacing=-0.8,
+                align="center", margin=(0, 0, 20, 0)),
+        text("nl_cta_p", f"<p>{desc}</p>", color="rgba(255,255,255,0.92)",
+             size_px=18, align="center", margin=(0, 0, 28, 0)),
+        cta_button("nl_cta_btn", "News & Updates", "/news"),
+    ], width=900, flex_align_items="center")])
 
     return [
         hero("Newsletters & Family Resources",
              "Discover stories, photos and updates from life at GSM in The Messenger, our twice-yearly newsletter.",
              height=480, align="left"),
-        container("nl_body", {
-            "content_width": "full",
-            "flex_direction": "column",
-            "flex_align_items": "center",
-            "background_background": "classic",
-            "background_color": "#FFFFFF",
-            "padding": px(80, 24, 88, 24),
-        }, [inner("nl_inner", [
-            heading("nl_h2", "Get The Messenger straight to your inbox", "h2", size_px=36,
-                    weight="600", line_height=1.2, letter_spacing=-0.6, margin=(0, 0, 16, 0)),
-            text("nl_p", "<p>Discover stories, photos and updates from life at GSM in The Messenger, our twice-yearly newsletter.</p>",
-                 margin=(0, 0, 24, 0)),
-            widget("nl_form", "shortcode", {"shortcode": '[sureforms id="2202" show_title="false"]'}),
-            heading("nl_arch_h2", "Recent Issues", "h2", size_px=30, weight="600",
-                    line_height=1.25, letter_spacing=-0.4, margin=(48, 0, 20, 0)),
-            container("nl_arch", {
-                "content_width": "full",
-                "flex_direction": "column",
-            }, archive, inner=True),
-        ], width=900)]),
+        bar,
+        signup,
+        recent,
+        cta,
     ]
 
 
@@ -895,12 +1014,6 @@ def page_endowment():
          "Remember Good Shepherd Manor in your will, trust, or through another planned gift.",
          "#gift-options"),
     ]
-    table_rows = "".join(
-        f"<tr><th scope='row'>{r['level']}</th><td>{r['current']}</td><td>{r['deferred']}</td></tr>"
-        for r in e["membershipLevels"])
-    table = ("<table><thead><tr><th>Member Levels</th><th>Current Gift</th>"
-             f"<th>Deferred Gift</th></tr></thead><tbody>{table_rows}</tbody></table>")
-
     gift_lists = (
         "<h3>Current Gifts</h3><ul>" + "".join(f"<li>{x}</li>" for x in e["currentGifts"]) +
         "</ul><h3>Deferred Gifts</h3><ul>" +
@@ -919,13 +1032,16 @@ def page_endowment():
         prose_section("en_gift", "So How Can You Ensure More Tomorrows?",
                       [text("en_gift_p", "".join(f"<p>{p}</p>" for p in e["giftOptionsIntro"]), margin=(0, 0, 16, 0)),
                        text("en_gift_lists", gift_lists, margin=(0, 0, 0, 0))],
-                      bg="#FFFFFF", anchor="gift-options"),
+                      bg="#FFFFFF", padding=(88, 24, 88, 24), anchor="gift-options"),
         prose_section("en_member", "Membership", [
             text("en_m_p", f"<p>{e['membershipIntro']}</p>", margin=(0, 0, 20, 0)),
-            text("en_table", table, margin=(0, 0, 20, 0)),
+            widget("en_table", "shortcode", {
+                "shortcode": "[table id=1 /]",
+                "_margin": {"unit": "px", "top": "0", "right": "0", "bottom": "20", "left": "0", "isLinked": False},
+            }),
             text("en_outro", f"<p>{e['membershipOutro']}</p>", margin=(0, 0, 16, 0)),
             link_button("en_ask", "Ask about joining →", "/contact", margin=(0, 0, 0, 0)),
-        ], bg=ALT, anchor="membership"),
+        ], bg=ALT, padding=(88, 24, 88, 24), anchor="membership"),
     ]
 
 

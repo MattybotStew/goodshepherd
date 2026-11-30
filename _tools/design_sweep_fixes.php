@@ -174,12 +174,12 @@ $add = "\n/* GSM design sweep */\n" .
 	"/* paragraph rhythm: consecutive text widgets were 42px apart (theme p margin + 16px gap)\n" .
 	"   vs 26px between paragraphs inside one widget. Match the 26px. */\n" .
 	".elementor-widget-text-editor:has(+ .elementor-widget-text-editor) p:last-child{margin-bottom:10px;}\n" .
-	"/* line length: program articles ran ~113 characters per line at 1440 (904px column)\n" .
-	"   and ~122 at 1024; Events and Careers ~100-113. Cap body text at 720px (~85ch);\n" .
-	"   images keep the full column. !important beats Elementor's\n" .
-	"   `.elementor.elementor .e-con > .elementor-widget{max-width:100%}`. */\n" .
-	".elementor-element-pg_content .elementor-widget-text-editor,\n" .
+	"/* line length: Events and Careers ran ~100-113 characters per line. Cap their\n" .
+	"   body text at 720px (~85ch); images keep the full column. !important beats\n" .
+	"   Elementor's `.elementor.elementor .e-con > .elementor-widget{max-width:100%}`. */\n" .
 	".elementor-widget-text-editor[data-id^=\"ev_\"],.elementor-widget-text-editor[data-id^=\"cr_\"]{max-width:720px!important;}\n" .
+	"/* program articles use the full 904px content column (client direction 2026-11-30) */\n" .
+	".elementor-element-pg_content .elementor-widget-text-editor{max-width:100%!important;}\n" .
 	"/* newsletter email: its <label> was display:none (old rule + SureForms control), so it was\n" .
 	"   labelled only by title (axe label-title-only). Visually hidden instead; the visible\n" .
 	"   EMAIL ADDRESS text is the separate nllab heading. */\n" .

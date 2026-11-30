@@ -22,6 +22,7 @@ $content = '<!-- wp:heading --><h2 class="wp-block-heading">Get Involved</h2><!-
     . '<!-- wp:list-item --><li><a href="/support-gsm/">GSM Foundation</a></li><!-- /wp:list-item -->'
     . '<!-- wp:list-item --><li><a href="/shepherd-endowment-society/">Shepherd Endowment Society</a></li><!-- /wp:list-item -->'
     . '<!-- wp:list-item --><li><a href="/events/">Events</a></li><!-- /wp:list-item -->'
+    . '<!-- wp:list-item --><li><a href="/newsletters/">Newsletters &amp; Family Resources</a></li><!-- /wp:list-item -->'
     . '<!-- wp:list-item --><li><a href="/support-gsm/#events">Volunteer</a></li><!-- /wp:list-item -->'
     . '<!-- wp:list-item --><li><a href="/support-gsm/#ways-to-give">Memorial or Tribute</a></li><!-- /wp:list-item -->'
     . '</ul><!-- /wp:list -->';

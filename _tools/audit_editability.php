@@ -38,9 +38,9 @@ foreach ( $ids as $id ) {
 		echo $id . ' ' . ( $names[ $id ] ?? '' ) . ': JSON DECODE FAILED (' . json_last_error_msg() . ")\n";
 		continue;
 	}
-	$w = array(); $html = 0; $cc = 0; $sty = 0; $sc = 0; $total = 0;
+	$w = array(); $html = 0; $cc = 0; $sty = 0; $sc = 0; $sc_allowed = 0; $total = 0;
 
-	$walk = function ( $n ) use ( &$walk, &$w, &$html, &$cc, &$sty, &$sc, &$total ) {
+	$walk = function ( $n ) use ( &$walk, &$w, &$html, &$cc, &$sty, &$sc, &$sc_allowed, &$total ) {
 		if ( ! is_array( $n ) ) {
 			return;
 		}
@@ -56,7 +56,15 @@ foreach ( $ids as $id ) {
 			$total++;
 			$w[ $t ] = ( $w[ $t ] ?? 0 ) + 1;
 			if ( 'html' === $t ) { $html++; }
-			if ( 'shortcode' === $t ) { $sc++; }
+			if ( 'shortcode' === $t ) {
+				$s = $n['settings'] ?? array();
+				$code = trim( (string) ( $s['shortcode'] ?? '' ) );
+				if ( preg_match( '/^\\[table\\s+id=1\\s*\\/\\]$/', $code ) ) {
+					$sc_allowed++;
+				} else {
+					$sc++;
+				}
+			}
 			$s = $n['settings'] ?? array();
 			if ( ! empty( $s['custom_css'] ) ) { $cc++; }
 			$ed = (string) ( $s['editor'] ?? '' );
@@ -73,5 +81,5 @@ foreach ( $ids as $id ) {
 	$top = array();
 	foreach ( array_slice( $w, 0, 5, true ) as $k => $v ) { $top[] = $k . ':' . $v; }
 
-	printf( "%-14s sections=%d widgets=%d html=%d shortcode=%d customCss=%d inlineStyle=%d | %s\n", $names[ $id ] ?? $id, count( $data ), $total, $html, $sc, $cc, $sty, implode( ', ', $top ) );
+	printf( "%-14s sections=%d widgets=%d html=%d shortcode=%d allowedShortcode=%d customCss=%d inlineStyle=%d | %s\n", $names[ $id ] ?? $id, count( $data ), $total, $html, $sc, $sc_allowed, $cc, $sty, implode( ', ', $top ) );
 }
