@@ -314,7 +314,7 @@ def program_sidebar(current_slug):
         active = slug == current_slug
         kids = [link_button(
             f"nav_{slug.replace('-', '_')}", label, f"/programs/{slug}/",
-            color="#0089DF" if active else INK,
+            color=LINK if active else INK,
             size_px=15, weight="600",
             margin=(10, 0, 10, 0),
         )]
@@ -340,7 +340,7 @@ def program_sidebar(current_slug):
         # and keeps it on top of the newsletter band after the article ends.
         # Additional CSS does it with position:sticky, which stops at the row.
     }, [
-        heading("pg_side_label", "Programs", "p", color="#0089DF", size_px=13,
+        heading("pg_side_label", "Programs", "p", color=LINK, size_px=13,
                 weight="700", line_height=1.6, letter_spacing=1.04,
                 text_transform="uppercase", margin=(0, 0, 10, 0)),
         container("pg_side_list", {

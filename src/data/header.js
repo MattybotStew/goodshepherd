@@ -26,7 +26,7 @@ export const NAV_ITEMS = [
     label: 'About',
     path: '/about',
     children: [
-      { label: 'About Us', path: '/about' },
+      { label: 'About', path: '/about' },
       { label: 'Mission, Vision & Values', path: '/about#mission' },
       { label: 'Our History', path: '/about#history' },
       { label: 'Affiliations', path: '/about#affiliations' },
@@ -48,10 +48,10 @@ export const NAV_ITEMS = [
     label: 'Support GSM',
     path: '/support-gsm',
     children: [
+      { label: 'Support GSM', path: '/support-gsm' },
       { label: 'GSM Foundation', path: '/support-gsm#foundation' },
       { label: 'Events', path: '/events' },
       { label: 'Shepherd Endowment Society', path: '/shepherd-endowment-society' },
-      { label: 'Memorial or Tribute', path: '/support-gsm#ways-to-give' },
     ],
   },
   {
