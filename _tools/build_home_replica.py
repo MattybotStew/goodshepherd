@@ -191,10 +191,10 @@ HERO_IMAGE = (2171, "2026/10/hero.jpg")
 # Pre-cropped to the wire's mosaic ratios (316.8x339 tall, 316.8x248 short) so the
 # section height matches the React build instead of following each photo's ratio.
 MOSAIC = [
-    (2374, "2026/11/mosaic-workshop-tall.jpg", "tall"),
-    (2372, "2026/11/mosaic-kitchen-short.jpg", "short"),
-    (2371, "2026/11/mosaic-garden-short.jpg", "short"),
-    (2373, "2026/11/mosaic-porch-tall.jpg", "tall"),
+    (2711, "2026/12/home-mosaic-andy-tall.jpg", "tall"),
+    (2712, "2026/12/home-mosaic-tat-short.jpg", "short"),
+    (2713, "2026/12/home-mosaic-navarro-short.jpg", "short"),
+    (2714, "2026/12/home-mosaic-will-tall.jpg", "tall"),
 ]
 PROGRAM_ICONS = {
     "/programs/community-day-services": (2176, "2026/10/community-day.svg"),

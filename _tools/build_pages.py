@@ -87,6 +87,21 @@ IMG = {
     "chapel_hands": (2266, "2026/11/dollars-at-work-5-scaled.jpg"),
     "festival": (2264, "2026/11/dollars-at-work-3-scaled.jpg"),
     "golf": (2218, "2026/11/2014-Golf-Fun-on-Hole-18-scaled.jpg"),
+    # Client Events / Get Involved photo set (Google Drive, 2026-12-22)
+    "ev_ba_1": (2715, "2026/12/BA-2026.jpg"),
+    "ev_ff_food": (2716, "2026/12/Food-Booth-volunteers-FF.jpg"),
+    "ev_golf_cart": (2717, "2026/12/golf-cart.jpg"),
+    "ev_ff_market": (2718, "2026/12/GSM-market-FF.jpg"),
+    "ev_ff_craft": (2719, "2026/12/Family-Craft-Booth-FF.jpg"),
+    "ev_golf_new": (2720, "2026/12/golf.jpg"),
+    "ev_ba_2": (2721, "2026/12/Brunch-Auction-2026.jpg"),
+    "ev_tat": (2722, "2026/12/Community-Events-Touch-A-truck.jpg"),
+    "nursing4": (2723, "2026/12/nursingphoto4.jpg"),
+    "ce_pantry": (2724, "2026/12/COMMUNITY-ENGAGEMENT-volunteering-at-food-pantry-staff-and-guys.jpg"),
+    "ev_bingo": (2725, "2026/12/Bingo-and-Event-chair-volunteers-FF.jpg"),
+    "car_madison": (2726, "2026/12/CAREERS-madison.jpg"),
+    "ce_team_so": (2727, "2026/12/COMMUNITY-ENGAGEMENT-team-SO.jpg"),
+    "nursing_inline": (2733, "2026/12/nursingphoto-inline.jpg"),
 }
 ICONS = {
     "cds": (2176, "2026/10/community-day.svg"),
@@ -523,7 +538,7 @@ def page_programs_landing():
                     "flex_gap": gap(20),
                 }, [
                     image("pi_img3", IMG["prog_4"][0], IMG["prog_4"][1], radius=16),
-                    image("pi_img4", IMG["prog_5"][0], IMG["prog_5"][1], radius=16),
+                    image("pi_img4", IMG["cds_1"][0], IMG["cds_1"][1], radius=16),
                 ], inner=True),
             ], inner=True),
         ], inner=True),
@@ -634,45 +649,20 @@ def page_events():
          "/shepherd-endowment-society"),
     ]
     events = [
-        ("fall-festival", "Fall Festival", "September 2027",
+        ("fall-festival", "Fall Festival", "September 2027", "ev_ff_craft",
          "Join us on the second Saturday of September for GSM’s beloved 36th Annual Fall Festival! Enjoy food, bingo, entertainment, and family fun for everyone while supporting the mission of the Manor."),
-        ("golf", "Golf Invitational", "June 28, 2027",
+        ("golf", "Golf Invitational", "June 28, 2027", "ev_golf_new",
          "Tee off for a great cause at GSM’s 31st Annual Golf Invitational! Enjoy a day of golf, food, and camaraderie while raising funds for compassionate care and meaningful opportunities for the men of Good Shepherd Manor. Join us on the course to do good."),
-        ("brunch-auction", "Brunch Auction", "April 18, 2027",
+        ("brunch-auction", "Brunch Auction", "April 18, 2027", "ev_ba_2",
          "Join GSM’s 52nd Brunch Auction for live & silent auctions, & Meet A Manor Need - which funds a specific need for the men. Past MAMN’s include the Digital Den, CHAIR the Love and a paratransit vehicle. This event makes such an impact on GSM’s mission!"),
-        ("family", "Community & Family Events", "All Year",
+        ("family", "Community & Family Events", "All Year", "ev_tat",
          "Building community at GSM! Enjoy free events: the 5th Annual Touch A Truck on October 2, Twelfth Night Bonfire in early January 2027, and summer Community Movie Nights. Our monthly summer Friends & Family cookouts offer extra ways to connect."),
     ]
-    sections = []
-    for i, (slug, title, when, body) in enumerate(events):
-        sections.append(container(f"ev_{slug}", {
-            "content_width": "full",
-            "flex_direction": "column",
-            "background_background": "classic",
-            "background_color": "#FFFFFF" if i % 2 == 0 else ALT,
-            "padding": px(56, 24, 56, 24),
-            "_element_id": slug,
-        }, [inner(f"ev_{slug}_inner", [
-            heading(f"ev_{slug}_h2", title, "h2", size_px=32, weight="600",
-                    line_height=1.25, letter_spacing=-0.4, margin=(0, 0, 6, 0)),
-            heading(f"ev_{slug}_date", when, "p", color=LINK, size_px=15, weight="700",
-                    line_height=1.4, letter_spacing=0.4, margin=(0, 0, 14, 0)),
-            text(f"ev_{slug}_p", f"<p>{body}</p>", margin=(0, 0, 0, 0)),
-        ], width=800)]).replace if False else container(f"ev_{slug}", {
-            "content_width": "full",
-            "flex_direction": "column",
-            "flex_align_items": "center",
-            "background_background": "classic",
-            "background_color": "#FFFFFF" if i % 2 == 0 else ALT,
-            "padding": px(56, 24, 56, 24),
-            "_element_id": slug,
-        }, [inner(f"ev_{slug}_inner", [
-            heading(f"ev_{slug}_h2", title, "h2", size_px=32, weight="600",
-                    line_height=1.25, letter_spacing=-0.4, margin=(0, 0, 6, 0)),
-            heading(f"ev_{slug}_date", when, "p", color=LINK, size_px=15, weight="700",
-                    line_height=1.4, letter_spacing=0.4, margin=(0, 0, 14, 0)),
-            text(f"ev_{slug}_p", f"<p>{body}</p>", margin=(0, 0, 0, 0)),
-        ], width=800)]))
+    sections = [
+        split(slug, when, title, [body], img_key,
+              flip=(i % 2 == 1), bg="#FFFFFF" if i % 2 == 0 else ALT)
+        for i, (slug, title, when, img_key, body) in enumerate(events)
+    ]
 
     return [
         hero("Events",
@@ -1049,7 +1039,7 @@ def page_careers():
             ], inner=True),
         ], width=1200)]),
         split("cr_apply", c["careersApply"]["eyebrow"], c["careersApply"]["title"],
-              c["careersApply"]["paragraphs"], "porch", flip=True, bg=ALT,
+              c["careersApply"]["paragraphs"], "prog_5", flip=True, bg=ALT,
               link=(c["careersApply"]["linkLabel"], c["careersApply"]["linkTo"])),
     ]
 
@@ -1076,7 +1066,7 @@ def page_endowment():
         hero("Shepherd Endowment Society", "Stewardship that outlives a gift", height=480),
         cards_strip("en", cards),
         split("en_overview", "Shepherd Endowment Society", "Income for the Manor, in perpetuity",
-              e["endowmentIntro"] + [e["endowmentDisbursement"]], "chapel_hands", bg="#FFFFFF"),
+              e["endowmentIntro"] + [e["endowmentDisbursement"]], "ev_bingo", bg="#FFFFFF"),
         prose_section("en_quote", None, [
             text("en_quote_p", f"<blockquote><p>“{e['endowmentQuote']['text']}”</p>"
                                f"<cite>{e['endowmentQuote']['cite']}</cite></blockquote>",
@@ -1162,21 +1152,21 @@ def page_support():
         split("foundation", "GSM Foundation", "Supporting the Manor for over 45 years", [
             "Then Board President William J. McAllister called the Foundation an important step toward financial stability and excellent care. Its goals included facility improvements, unbudgeted needs, and a permanent endowment that would take shape in later years.",
             "Today, the Foundation helps bridge a funding gap of more than $20,000 per man each year beyond state support, sustaining the daily care, programs, and services that enrich life at Good Shepherd Manor.",
-        ], "sing", bg="#FFFFFF"),
+        ], "ev_ba_1", bg="#FFFFFF"),
         split("ways-to-give", "Ways to Give", "Every gift stays on campus", [
             "Every gift, big or small, helps support the men of GSM. Give through our three signature events—the Brunch Auction, Golf Invitational, and Fall Festival—or our annual Christmas Appeal. You can also make a general gift to support the Foundation.",
             "Other opportunities to give are through the Family Donor Program, honoring someone special with a tribute, remember a loved one with a memorial gift, or supporting the Manor’s future through the Shepherds Endowment Society.",
-        ], "golf", flip=True, bg=ALT,
+        ], "ev_ff_food", flip=True, bg=ALT,
             link=("Ways to Give →", "https://secure.qgiv.com/for/wdof/")),
         split("endowment-society", "Shepherds Endowment Society", "Your Legacy. Their Future.", [
             "Established in 2007 within the Good Shepherd Manor Foundation, the Shepherds Endowment Society generates income for GSM in perpetuity. Endowment gifts are invested rather than spent, generating annual income that extends beyond the life of the donor.",
             "Investment income provides a stable source of funding for GSM’s future operating expenses. Your legacy helps sustain compassionate care, meaningful opportunities, and a welcoming home for generations.",
-        ], "chapel", bg="#FFFFFF",
+        ], "ev_golf_cart", bg="#FFFFFF",
             link=("Explore the Shepherds Endowment Society →", "/shepherd-endowment-society")),
         split("events", "Events",
               "Fall Festival, Golf Invitational, Brunch Auction, community &amp; family events", [
                   "GSM’s events raise needed funds for the Foundation while bringing people together. They introduce our mission, deepen community connections, and build lasting relationships that support meaningful lives for the men who call the Manor home.",
-              ], "festival", flip=True, bg=ALT,
+              ], "ev_ff_market", flip=True, bg=ALT,
               list_items=["Fall Festival", "Golf Invitational", "Brunch Auction", "Community & Family Events"],
               link=("See all events →", "/events")),
     ]
@@ -1259,7 +1249,7 @@ def page_about():
             "Good Shepherd Manor is committed to treating every person with dignity and respect. In keeping with our mission of providing high-quality, compassionate care to men with intellectual and developmental disabilities, we strive to make our website accessible and welcoming to people of all abilities. Our goal is to continually improve the accessibility and usability of our website so everyone can learn about our programs, access resources, and connect with our mission.",
             "If you experience difficulty accessing any part of our website or need information in an alternative format, please contact us at 815-472-3700 or info@goodshepherdmanor.org. Please include the page address and a brief description of the difficulty so we can better assist you.",
             "We welcome your feedback as we work toward a more accessible online experience.",
-        ], "garden", flip=True, bg=ALT, link=("Contact Us for More Information", "/contact")),
+        ], "about_2", flip=True, bg=ALT, link=("Contact Us for More Information", "/contact")),
     ]
 
 
@@ -1278,15 +1268,15 @@ BUILDERS = {
                                 gallery=["cds_1", "cds_2", "cds_3", "cds_4"])),
     2127: ("Community Engagement",
            lambda: program_page(DATA["programs"]["communityEngagement"], "ce_hero",
-                                "special-olympics", figure_key="ce_2",
-                                gallery=["ce_1", "ce_2", "ce_3", "ce_4"])),
+                                "special-olympics", figure_key="ce_team_so",
+                                gallery=["ce_1", "ce_pantry", "ce_3", "ce_4"])),
     2090: ("Residential Living",
            lambda: program_page(DATA["programs"]["residential"], "res_hero",
                                 "residential-living", figure_key="res_1",
                                 gallery=["res_1", "res_2", "res_3", "res_4"])),
     2091: ("Health & Well Being",
-           lambda: program_page(DATA["health"]["healthData"], "health_hero",
-                                "health-well-being", figure_key="health_2",
+           lambda: program_page(DATA["health"]["healthData"], "nursing4",
+                                "health-well-being", figure_key="nursing_inline",
                                 gallery=["health_1", "health_2", "health_3", "health_4"])),
 }
 

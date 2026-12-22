@@ -22,6 +22,12 @@
  * Run:  wp eval-file _tools/hero_centering_css.php
  */
 
+if ( ! defined( 'WPE_CLUSTER_TYPE' ) ) {
+	foreach ( array( 'publish_post', 'edit_post', 'save_post' ) as $h ) {
+		remove_all_actions( $h );
+	}
+}
+
 $css   = wp_get_custom_css();
 $start = '/* GSM hero vertical centring */';
 $end   = '/* end GSM hero vertical centring */';
@@ -38,11 +44,8 @@ $add = "\n/* GSM hero vertical centring */\n" .
 	".elementor-element-post_hero{justify-content:center!important;}\n" .
 	"/* top padding = transparent header height + base rhythm.\n" .
 	"   Header: >=1230 176px, 922-1229 151px, 768-921 190px, <=767 177px. */\n" .
-	"/* post template hero: header + base, bottom base */\n" .
-	"@media (min-width:1230px){.elementor-element-post_hero{padding-top:296px!important;}}\n" .
-	"@media (min-width:922px) and (max-width:1229px){.elementor-element-post_hero{padding-top:271px!important;padding-bottom:120px!important;}}\n" .
-	"@media (min-width:768px) and (max-width:921px){.elementor-element-post_hero{padding-top:300px!important;}}\n" .
-	"@media (max-width:767px){.elementor-element-post_hero{padding-top:273px!important;}}\n" .
+	"/* post template hero: solid header sits above it, so 130px top & bottom */\n" .
+	".elementor-element-post_hero{padding-top:130px!important;padding-bottom:130px!important;min-height:0!important;}\n" .
 	"/* page heroes: base 120/110/96, then 14px moved from top to bottom. The lede is\n" .
 	"   the last element and carries no margin (hero_inner_spacing.php), so equal\n" .
 	"   boxes read ~28px low; this puts the copy back at the optical position Home\n" .
